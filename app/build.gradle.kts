@@ -24,7 +24,7 @@ val apiBaseUrl = (
 android {
     namespace = "com.induztek.protocolos"
     compileSdk = 35
-
+//Confi
     defaultConfig {
         applicationId = "com.induztek.protocolos"
         minSdk = 24
