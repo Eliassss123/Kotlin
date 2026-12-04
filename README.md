@@ -17,7 +17,7 @@ Aplicación móvil Android (Kotlin + Jetpack Compose) conectada a un backend de 
 |---|---|
 | UI | Jetpack Compose, Material Design 3, Navigation Compose |
 | Arquitectura | MVVM (ViewModel + Repository + modelos de dominio), StateFlow |
-| Persistencia local | **Room (SQLite)** con KSP |
+| Persistencia | **MySQL** en Docker, a través de los microservicios (la app no guarda datos de negocio en el dispositivo) |
 | Sesión | SharedPreferences (`SessionManager`) |
 | Red | Retrofit + OkHttp + Gson (consume los microservicios vía API Gateway) |
 | Imágenes | Coil; fotos guardadas en el almacenamiento interno |
@@ -28,9 +28,8 @@ Aplicación móvil Android (Kotlin + Jetpack Compose) conectada a un backend de 
 ```
 app/src/main/java/com/induztek/protocolos/
 ├── data/
-│   ├── local/        Room: AppDatabase, EquipoDao, PruebaDao, entidades y mappers
 │   ├── remote/       Retrofit: AuthApi, CatalogApi, OperationsApi, RolesApi, MediaApi, DTOs, errores
-│   └── repository/   Repositorios: combinan red + Room
+│   └── repository/   Repositorios: consumen los microservicios y exponen StateFlow
 ├── domain/           Códigos de error y reglas de negocio
 ├── model/            Modelos de dominio (Equipo, Visita, Protocolo, Prueba, Acta, ...)
 ├── viewmodel/        Login, Equipo, Visita, Protocolo, Prueba, Admin
@@ -39,18 +38,24 @@ app/src/main/java/com/induztek/protocolos/
 └── util/             SessionManager, ImageStorageHelper, NotificationHelper
 ```
 
-Responsabilidades: la **pantalla** solo muestra estado y emite eventos; el **ViewModel** valida y expone `StateFlow`; el **Repository** decide si los datos vienen del backend o de Room; el **modelo** no depende de Android.
+Responsabilidades: la **pantalla** solo muestra estado y emite eventos; el **ViewModel** valida y expone `StateFlow`; el **Repository** obtiene y envía los datos a los microservicios y mantiene una caché en memoria (`StateFlow`); el **modelo** no depende de Android.
 
-## Persistencia local (Room) y trabajo sin conexión
+## Persistencia (MySQL + Docker)
 
-La conectividad en terreno puede ser limitada, por eso la app guarda datos en el dispositivo con Room (`induztek.db`):
+Toda la persistencia de datos de negocio vive en **MySQL**, levantado con Docker junto a los microservicios. La app no tiene base de datos local: cada lectura y escritura pasa por el API Gateway hasta el microservicio que corresponde, y este la guarda en MySQL.
 
-| Tabla | Para qué sirve |
+```
+App Kotlin ──HTTP──▶ API Gateway (8080) ──▶ microservicio ──JDBC──▶ MySQL (Docker)
+```
+
+| Microservicio | Base de datos MySQL |
 |---|---|
-| `equipos` | Copia del catálogo de equipos. Con conexión se renueva desde `catalog-service`; sin conexión se muestra esta copia. |
-| `pruebas` | Copia de las pruebas ya enviadas (`ENVIADO`) **y cola de salida**: una prueba registrada sin conexión queda como `PENDIENTE` y se envía sola a `operations-service` cuando vuelve la red (al refrescar). Si el backend la rechaza queda en `ERROR`. |
+| identity-service | `induztek_identity` (usuarios y recuperación de contraseña) |
+| roles-service | `induztek_roles` |
+| catalog-service | `induztek_catalog` (equipos e instrumentos) |
+| operations-service | `induztek_operations` (visitas, protocolos, pruebas, actas) |
 
-**Local vs. externo.** La base MySQL de los microservicios es la fuente de verdad (compartida por todos los usuarios). Room es una copia por dispositivo que permite seguir trabajando sin red. La sesión (token) va aparte en SharedPreferences.
+En el dispositivo solo queda la sesión (token JWT en SharedPreferences) y los archivos temporales de las fotos antes de subirlas a `POST /api/imagenes`.
 
 ## Funcionalidades
 
@@ -98,7 +103,7 @@ Requisitos: Android Studio reciente, JDK 21 (el wrapper usa Gradle 8.13) y Andro
 .\gradlew.bat :app:createDebugUnitTestCoverageReport
 ```
 
-El reporte de cobertura queda en `app/build/reports/coverage/test/debug/index.html`. Las pruebas cubren ViewModels, reglas de negocio, mappers, manejo de errores HTTP, repositorios y la capa Room (`LocalMappersTest`, `EquipoRepositoryLocalTest`, `PruebaRepositoryLocalTest`). Cada clase de prueba lista sus criterios de aceptación (`CA-XXX-NN`).
+El reporte de cobertura queda en `app/build/reports/coverage/test/debug/index.html`. Las pruebas cubren ViewModels, reglas de negocio, mappers, manejo de errores HTTP y repositorios. Cada clase de prueba lista sus criterios de aceptación (`CA-XXX-NN`).
 
 ## Evidencia de trabajo colaborativo
 

@@ -1,19 +1,17 @@
 package com.induztek.protocolos
 
 import android.app.Application
-import com.induztek.protocolos.data.local.AppDatabase
 import com.induztek.protocolos.data.remote.RetrofitClient
 import com.induztek.protocolos.data.repository.*
 
 class InduztekApp : Application() {
 
     val sessionManager by lazy { com.induztek.protocolos.util.SessionManager(this) }
-    private val database by lazy { AppDatabase.crear(this) }
     private val mediaRepository by lazy {
         MediaRepository(RetrofitClient.mediaApi, filesDir)
     }
-    val equipoRepository by lazy { EquipoRepository(RetrofitClient.catalogApi, database.equipoDao()) }
-    val pruebaRepository by lazy { PruebaRepository(RetrofitClient.operationsApi, database.pruebaDao()) }
+    val equipoRepository by lazy { EquipoRepository(RetrofitClient.catalogApi) }
+    val pruebaRepository by lazy { PruebaRepository(RetrofitClient.operationsApi) }
     val protocoloRepository by lazy {
         ProtocoloRepository(RetrofitClient.operationsApi, mediaRepository)
     }
