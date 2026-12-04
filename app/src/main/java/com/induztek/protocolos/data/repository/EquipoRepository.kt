@@ -1,5 +1,8 @@
 package com.induztek.protocolos.data.repository
 
+import com.induztek.protocolos.data.local.EquipoDao
+import com.induztek.protocolos.data.local.toDomain as entidadToDomain
+import com.induztek.protocolos.data.local.toEntity
 import com.induztek.protocolos.data.remote.CatalogApi
 import com.induztek.protocolos.data.remote.requireBody
 import com.induztek.protocolos.data.remote.toDomain
@@ -9,13 +12,32 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
+import java.io.IOException
 
-class EquipoRepository(private val api: CatalogApi) {
+/**
+ * Catálogo de equipos. Fuente de verdad: microservicio catalog-service.
+ * Room guarda una copia local para poder consultar equipos en terreno sin conexión.
+ */
+class EquipoRepository(
+    private val api: CatalogApi,
+    private val dao: EquipoDao
+) {
     private val _allEquipos = MutableStateFlow<List<Equipo>>(emptyList())
     val allEquipos: StateFlow<List<Equipo>> = _allEquipos.asStateFlow()
 
     suspend fun refresh(cliente: String? = null) {
-        _allEquipos.value = api.getEquipos(cliente).requireBody().map { it.toDomain() }
+        try {
+            val remotos = api.getEquipos(cliente).requireBody().map { it.toDomain() }
+            _allEquipos.value = remotos
+            val entidades = remotos.map { it.toEntity() }
+            if (cliente == null) dao.reemplazarTodos(entidades) else dao.insertarTodos(entidades)
+        } catch (e: IOException) {
+            // Sin conexión: se muestra la copia local; si no hay ninguna, se informa el error de red.
+            val local = dao.obtenerTodos().map { it.entidadToDomain() }
+                .filter { cliente == null || it.cliente.equals(cliente, ignoreCase = true) }
+            if (local.isEmpty()) throw e
+            _allEquipos.value = local
+        }
     }
 
     fun getEquiposByCliente(cliente: String) = allEquipos.map { equipos ->

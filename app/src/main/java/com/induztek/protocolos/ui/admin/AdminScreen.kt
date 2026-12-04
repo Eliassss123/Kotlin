@@ -206,33 +206,27 @@ fun AdminScreen(
                                 elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
                             ) {
                                 Column(modifier = Modifier.padding(16.dp)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Text(
-                                            text = "${inst.tipo} - ${inst.marca} ${inst.modelo}",
-                                            style = MaterialTheme.typography.titleMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color.White
-                                        )
-                                        if (!vigencia) {
-                                            Text(
-                                                "CALIBRACIÓN VENCIDA",
-                                                color = Color(0xFFEF5350),
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 11.sp
-                                            )
-                                        } else {
-                                            Text(
-                                                "Vigente",
-                                                color = Color(0xFF0F9D6B),
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 11.sp
-                                            )
-                                        }
-                                    }
+                                    // Estado como etiqueta en su propia línea: si comparte fila con un
+                                    // título largo sin weight, queda sin ancho y se parte letra por letra.
+                                    val colorEstado = if (vigencia) Color(0xFF0F9D6B) else Color(0xFFEF5350)
+                                    Text(
+                                        text = if (vigencia) "VIGENTE" else "CALIBRACIÓN VENCIDA",
+                                        color = colorEstado,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 11.sp,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        modifier = Modifier
+                                            .background(colorEstado.copy(alpha = 0.15f), RoundedCornerShape(50))
+                                            .padding(horizontal = 10.dp, vertical = 4.dp)
+                                    )
+                                    Spacer(Modifier.height(8.dp))
+                                    Text(
+                                        text = "${inst.tipo} - ${inst.marca} ${inst.modelo}",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    )
 
                                     Spacer(Modifier.height(4.dp))
                                     Text("N° Serie: ${inst.numeroSerie}", fontSize = 13.sp, color = TextoSecundario)
