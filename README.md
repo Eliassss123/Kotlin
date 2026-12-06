@@ -5,11 +5,9 @@ Aplicación móvil Android (Kotlin + Jetpack Compose) conectada a un backend de 
 | Dato | Detalle |
 |---|---|
 | Nombre de la app | Induztek Protocolos (`com.induztek.protocolos`) |
-| Integrantes | [COMPLETAR: nombre y apellido integrante 1] · [COMPLETAR: nombre y apellido integrante 2] |
-| Repositorio de la app | https://github.com/Eliassss123/Kotlin *(reemplazar por el repositorio entregado en AVA)* |
-| Repositorio de microservicios | https://github.com/Benjamin-Negrete/Kotlin-Microservicios *(reemplazar por el repositorio entregado en AVA)* |
-| APK firmado | [COMPLETAR: ruta, p. ej. `release/induztek-release.apk`] |
-| Llave de firma (.jks) | [COMPLETAR: ruta, p. ej. `release/induztek-release.jks`] y su configuración en `app/build.gradle.kts` |
+| Integrantes | Elias Farr · Benjamin Negrete |
+| Repositorio de la app | https://github.com/Eliassss123/Kotlin |
+| Repositorio de microservicios | https://github.com/Benjamin-Negrete/Kotlin-Microservicios |
 
 ## Tecnologías
 

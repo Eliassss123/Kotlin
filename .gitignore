@@ -11,3 +11,5 @@ local.properties
 /app/.resources_hidden/
 
 .kotlin/
+
+/app/release/
