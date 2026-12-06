@@ -69,7 +69,7 @@ En el dispositivo solo queda la sesión (token JWT en SharedPreferences) y los a
 
 ## Endpoints usados (vía API Gateway)
 
-Propios (microservicios; detalle y ejemplos en la Swagger UI del gateway, `/swagger-ui.html`):
+La app solo consume los microservicios propios (no usa APIs externas). El detalle y los ejemplos de cada endpoint están en la Swagger UI del gateway, `/swagger-ui.html`:
 
 | Servicio | Endpoints |
 |---|---|
@@ -77,8 +77,6 @@ Propios (microservicios; detalle y ejemplos en la Swagger UI del gateway, `/swag
 | roles | `GET /api/roles`, `GET /api/roles/{code}`, `POST /api/roles` |
 | catalog | `GET/POST /api/equipos`, `GET/PUT /api/equipos/{codigo}`, `GET /api/equipos/duplicados`, `GET/POST /api/instrumentos`, `PUT /api/instrumentos/{id}/calibracion`, `PUT /api/instrumentos/{id}/estado` |
 | operations | `GET/POST /api/visitas`, `PATCH /api/visitas/{id}/cerrar`, `GET/POST /api/protocolos`, `POST /api/protocolos/{id}/formalizar`, `GET/POST /api/pruebas`, `GET /api/equipos/{codigo}/pruebas`, `GET/POST /api/actas` |
-
-Externos: [COMPLETAR: API pública usada, p. ej. REST Countries / OpenWeather, y su endpoint].
 
 Los códigos de error HTTP y de la app están en `docs/CodigosHTTP.md` y `docs/CodigosError.md`.
 
@@ -106,4 +104,3 @@ El reporte de cobertura queda en `app/build/reports/coverage/test/debug/index.ht
 ## Evidencia de trabajo colaborativo
 
 - Commits por persona: `git shortlog -sne --all`
-- Planificación: [COMPLETAR: enlace al tablero Trello]
